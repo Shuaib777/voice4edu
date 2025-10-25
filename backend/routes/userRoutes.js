@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  deleteUser,
   loginUser,
   logoutUser,
   signupUser,
@@ -13,6 +14,7 @@ userRouter
   .post("/signup", signupUser)
   .post("/login", loginUser)
   .post("/logout", protectRoute, logoutUser)
-  .patch("/update", protectRoute, updateUser);
+  .patch("/update", protectRoute, updateUser)
+  .delete("/delete", protectRoute, deleteUser);
 
 export default userRouter;

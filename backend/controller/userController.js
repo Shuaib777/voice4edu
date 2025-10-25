@@ -1,10 +1,10 @@
-import User from "../model/userModel.js";
+import User from "../models/userModel.js";
 import bcrypt from "bcryptjs";
 import generateToken from "../util/helpers.js";
 
 export const signupUser = async (req, res) => {
   try {
-    const { name, email, username, password, role } = req.body;
+    const { email, username, password, role } = req.body;
 
     const user = await User.findOne({ $or: [{ email }, { username }] });
 
@@ -16,7 +16,6 @@ export const signupUser = async (req, res) => {
     const hashedPass = await bcrypt.hash(password, salt);
 
     const newUser = new User({
-      name,
       email,
       username,
       password: hashedPass,
@@ -31,7 +30,6 @@ export const signupUser = async (req, res) => {
         _id: newUser.id,
         email: newUser.email,
         username: newUser.username,
-        name: newUser.name,
         role: newUser.role,
       });
     } else {
@@ -60,7 +58,6 @@ export const loginUser = async (req, res) => {
 
     res.status(200).json({
       _id: user.id,
-      name: user.name,
       email: user.email,
       username: user.username,
       role: user.role,
@@ -83,7 +80,7 @@ export const logoutUser = async (req, res) => {
 
 export const updateUser = async (req, res) => {
   try {
-    const { email, password, name } = req.body;
+    const { email, password } = req.body;
 
     const update = {};
 
@@ -93,7 +90,6 @@ export const updateUser = async (req, res) => {
       update.password = hashedPass;
     }
     if (email) update.email = email;
-    if (name) update.name = name;
 
     const user = await User.findByIdAndUpdate(req.user._id, update, {
       new: true,
@@ -102,10 +98,23 @@ export const updateUser = async (req, res) => {
     res.status(200).json({
       _id: user._id,
       email: user.email,
-      name: user.name,
       username: user.username,
       role: user.role,
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+export const deleteUser = async (req, res) => {
+  try {
+    const deletedUser = await User.findByIdAndDelete(req.user._id);
+
+    if (!deletedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.status(200).json({ message: "User deleted successfully" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
